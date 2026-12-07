@@ -1149,7 +1149,7 @@ export default function EventPage() {
     const venue = event?.location || "";
     const date = event?.date || "";
     const time = event?.startTime || "";
-    navigate(`/success?orderId=${orderId}&name=${encodeURIComponent(name)}&total=${total}&tickets=${qty}&status=${status}&eventTitle=${encodeURIComponent(eventTitle)}&venue=${encodeURIComponent(venue)}&date=${encodeURIComponent(date)}&time=${encodeURIComponent(time)}`);
+    navigate(`/success?orderId=${orderId}&name=${encodeURIComponent(name)}&total=${total}&tickets=${qty}&status=${status}&eventTitle=${encodeURIComponent(eventTitle)}&venue=${encodeURIComponent(venue)}&date=${encodeURIComponent(date)}&time=${encodeURIComponent(time)}&back=${encodeURIComponent(`/e/${event?.slug ?? event?.id ?? ""}`)}`);
   }
 
   function copyLink() {

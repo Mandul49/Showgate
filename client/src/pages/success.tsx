@@ -22,6 +22,8 @@ export default function Success() {
   const tickets = parseInt(params.get("tickets") || "1");
   const status = params.get("status") || "confirmed";
   const isBankTransfer = status === "awaiting_transfer";
+  const backParam = params.get("back") || "";
+  const backPath = backParam.startsWith("/e/") && backParam.length > 3 ? backParam : "/";
   const eventTitleParam = params.get("eventTitle") || "";
 
   const { data: config } = useQuery<PublicConfig>({ queryKey: ["/api/config"] });
@@ -188,7 +190,7 @@ export default function Success() {
               className="flex-1 py-3 rounded-lg border border-zinc-700 text-zinc-400 hover:border-zinc-500 hover:text-white transition-colors flex items-center justify-center gap-2 text-sm font-semibold">
               <Download className="w-4 h-4" /> Save
             </button>
-            <button onClick={() => navigate("/")}
+            <button onClick={() => navigate(backPath)}
               className="flex-1 py-3 rounded-lg font-bold uppercase tracking-widest text-sm transition-colors flex items-center justify-center gap-2"
               style={{ backgroundColor: primary, color: "#000" }}>
               <Ticket className="w-4 h-4" /> More Tickets
