@@ -552,7 +552,7 @@ export default function Analytics() {
               <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? "animate-spin" : ""}`} />
               <span className="hidden sm:inline">Refresh</span>
             </button>
-            <a href={`/e/${data.event.id}`} target="_blank" rel="noopener noreferrer"
+            <a href={`/e/${data.event.slug ?? data.event.id}`} target="_blank" rel="noopener noreferrer"
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-700 text-xs font-semibold text-zinc-400 hover:text-amber-400 hover:border-amber-400/30 transition-colors">
               <ExternalLink className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">View event</span>
