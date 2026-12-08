@@ -540,13 +540,6 @@ export default function Analytics() {
               <Download className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Download CSV</span>
             </button>
-            {isPro && data.recentBuyers && data.recentBuyers.length > 0 && (
-              <button
-                onClick={() => exportCSV(data.recentBuyers, data.event.title, !!data.showBuyerEmails)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-700 text-xs font-semibold text-zinc-400 hover:text-white hover:border-zinc-500 transition-colors">
-                <Download className="w-3.5 h-3.5" /> Export CSV
-              </button>
-            )}
             <button
               onClick={() => refetch()}
               disabled={isFetching}
