@@ -76,7 +76,7 @@ export const organizerEmailUnsubscribes = pgTable("organizer_email_unsubscribes"
 // ─── Users ────────────────────────────────────────────────────────────────────
 
 export type AdminRole = "super_admin" | "admin" | "support" | "finance";
-export type UserRole = "organizer" | "admin";
+export type UserRole = "organizer" | "admin" | "checkin_manager";
 export type UserTier = "free" | "pro";
 
 export const users = pgTable("users", {
@@ -258,6 +258,15 @@ export const events = pgTable("events", {
   brandingOverride: jsonb("branding_override"),
   payoutSubaccountCode: text("payout_subaccount_code"),
   payoutSubaccountMode: text("payout_subaccount_mode"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Check-in managers: users who may open the check-in page of one specific event.
+export const checkinStaff = pgTable("checkin_staff", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  eventId: varchar("event_id", { length: 36 }).notNull(),
+  userId: varchar("user_id", { length: 36 }).notNull(),
+  addedBy: varchar("added_by", { length: 36 }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

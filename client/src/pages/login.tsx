@@ -353,6 +353,10 @@ export default function Login() {
       navigate("/admin");
       return;
     }
+    if (role === "checkin_manager") {
+      navigate("/staff");
+      return;
+    }
     setStatusCheckFailed(false);
     const status = await fetchBankAccountStatus();
     if (status.state === "ready") {

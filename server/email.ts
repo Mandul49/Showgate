@@ -117,6 +117,28 @@ export async function sendAdminInviteEmail(opts: { to: string; setPasswordUrl: s
   });
 }
 
+export async function sendCheckinStaffInviteEmail(opts: { to: string; eventTitle: string; invitedBy: string; url: string; setPassword: boolean }): Promise<void> {
+  await sendEmail({
+    to: opts.to,
+    subject: `You've been added as a check-in manager for ${opts.eventTitle}`,
+    label: "Check-in manager invite email",
+    html: `
+      <div style="font-family:sans-serif;max-width:520px;margin:0 auto;background:#111;color:#f5f5f5;border-radius:12px;overflow:hidden;">
+        <div style="background:linear-gradient(135deg,#f59e0b,#d97706);padding:24px 28px;">
+          <span style="font-size:18px;font-weight:900;color:#000;">Showgate</span>
+          <h1 style="margin:8px 0 0;font-size:20px;color:#000;font-weight:900;">You're a check-in manager</h1>
+        </div>
+        <div style="padding:24px 28px;">
+          <p style="margin:0 0 16px;color:#a1a1aa;">${opts.invitedBy} added you to check guests in for <strong style="color:#f59e0b;">${opts.eventTitle}</strong>. ${opts.setPassword ? "Set a password to activate your account." : "Log in to open the check-in list."}</p>
+          <p style="margin:24px 0;text-align:center;">
+            <a href="${opts.url}" style="display:inline-block;background:#f59e0b;color:#000;font-weight:900;text-decoration:none;padding:12px 24px;border-radius:8px;font-size:14px;text-transform:uppercase;letter-spacing:0.05em;">${opts.setPassword ? "Set Your Password" : "Open Check-in"}</a>
+          </p>
+          <p style="margin:16px 0 0;font-size:12px;color:#71717a;">Or copy this link: <span style="word-break:break-all;color:#f59e0b;">${opts.url}</span></p>
+        </div>
+      </div>`,
+  });
+}
+
 export async function sendTestEmail(to: string): Promise<{ ok: boolean; detail: string }> {
   if (!process.env.RESEND_API_KEY) {
     return { ok: false, detail: "RESEND_API_KEY not configured" };

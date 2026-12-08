@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useParams } from "wouter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Check, Crown, Search, UserCheck } from "lucide-react";
-import { isAuthenticated } from "@/lib/auth";
+import { isAuthenticated, getUser } from "@/lib/auth";
 
 type Buyer = {
   key: string; orderId: string; seat: number; of: number; name: string; buyerName: string;
@@ -26,6 +26,7 @@ export default function CheckIn() {
   const [, navigate] = useLocation();
   const qc = useQueryClient();
   const [search, setSearch] = useState("");
+  const isStaff = getUser()?.role === "checkin_manager";
   const key = ["/api/analytics", eventId, "checkin"];
   const cacheKey = `checkin:${eventId}`;
   const queueKey = `checkin-queue:${eventId}`;
@@ -168,7 +169,7 @@ export default function CheckIn() {
       <div>
         <p className="text-zinc-400 mb-2">Could not load the check-in list.</p>
         {error?.message && <p className="text-red-400 text-sm mb-4">{error.message}</p>}
-        <a href="/dashboard" className="text-amber-400 text-sm hover:underline">← Back to dashboard</a>
+        <a href={isStaff ? "/staff" : "/dashboard"} className="text-amber-400 text-sm hover:underline">← Back to {isStaff ? "your events" : "dashboard"}</a>
       </div>
     </div>
   );
@@ -177,8 +178,8 @@ export default function CheckIn() {
     <div className="min-h-screen bg-zinc-950 text-zinc-100">
       <div className="border-b border-zinc-800 bg-zinc-900 sticky top-0 z-40">
         <div className="max-w-3xl mx-auto px-4 py-3 flex items-center gap-3">
-          <a href={`/analytics/${eventId}`} className="flex items-center gap-1.5 text-zinc-500 hover:text-zinc-300 text-sm">
-            <ArrowLeft className="w-4 h-4" /> Analytics
+          <a href={isStaff ? "/staff" : `/analytics/${eventId}`} className="flex items-center gap-1.5 text-zinc-500 hover:text-zinc-300 text-sm">
+            <ArrowLeft className="w-4 h-4" /> {isStaff ? "Events" : "Analytics"}
           </a>
           <span className="text-zinc-700">/</span>
           <UserCheck className="w-4 h-4 text-amber-400" />

@@ -66,6 +66,14 @@ export async function runMigrations(): Promise<void> {
     )`);
     await db.execute(sql`CREATE UNIQUE INDEX IF NOT EXISTS organizer_subaccounts_unique ON organizer_subaccounts (organizer_id, bank_code, account_number, mode)`);
     await db.execute(sql`ALTER TABLE organizers ALTER COLUMN can_send_emails SET DEFAULT false`);
+    await db.execute(sql`CREATE TABLE IF NOT EXISTS checkin_staff (
+      id varchar(36) PRIMARY KEY,
+      event_id varchar(36) NOT NULL,
+      user_id varchar(36) NOT NULL,
+      added_by varchar(36),
+      created_at timestamp NOT NULL DEFAULT now()
+    )`);
+    await db.execute(sql`CREATE UNIQUE INDEX IF NOT EXISTS checkin_staff_event_user ON checkin_staff (event_id, user_id)`);
     console.log("[migrations] cover_image_position_y column ready");
   } catch (err: any) {
     console.error("[migrations] startup migration error (non-fatal):", err?.message ?? err);
