@@ -11,6 +11,7 @@ import { registerUpgradeRoutes, registerUpgradeWebhook, startSubscriptionCron } 
 import { registerBrandingRoutes } from "./branding";
 import { getPaystackSecretKey } from "./paystackConfig";
 import { registerAnalyticsRoutes } from "./analytics";
+import { registerCheckinStaffRoutes } from "./checkinStaff";
 import { registerOrganizerEmailRoutes } from "./organizerEmails";
 import { registerUploadRoutes } from "./uploads";
 import { registerOgRoutes } from "./og";
@@ -78,6 +79,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // ─── Admin ────────────────────────────────────────────────────────────────
   registerAdminRoutes(app);
+  registerCheckinStaffRoutes(app);
 
   // ─── Cover image uploads (Supabase Storage) ──────────────────────────────
   registerUploadRoutes(app);

@@ -2,8 +2,8 @@ import type { Express } from "express";
 import { requireAuth, isAdminUser, type AuthRequest } from "./auth";
 import { storage } from "./storage";
 import { db } from "./db";
-import { events } from "@shared/schema";
-import { eq } from "drizzle-orm";
+import { events, checkinStaff } from "@shared/schema";
+import { and, eq } from "drizzle-orm";
 import { randomUUID } from "crypto";
 
 type Vip = { id: string; name: string; checkedInAt?: string | null };
@@ -14,12 +14,20 @@ async function readVips(eventId: string): Promise<Vip[]> {
 }
 
 export function registerAnalyticsRoutes(app: Express) {
-  async function authorizeEvent(req: any, res: any) {
+  async function isStaffFor(userId: string, eventId: string) {
+    const [row] = await db.select({ id: checkinStaff.id }).from(checkinStaff)
+      .where(and(eq(checkinStaff.eventId, eventId), eq(checkinStaff.userId, userId)));
+    return !!row;
+  }
+
+  // allowStaff: check-in managers assigned to this event may use the endpoint too
+  async function authorizeEvent(req: any, res: any, allowStaff = false) {
     const event = (await storage.getEventBySlug(req.params.eventId)) ?? (await storage.getEventById(req.params.eventId));
     if (!event) { res.status(404).json({ message: "Event not found" }); return null; }
     const isAdmin = isAdminUser(req.userRole);
     const organizer = await storage.getOrganizerByUserId(req.userId!);
-    if (!isAdmin && (!organizer || organizer.id !== event.organizerId)) {
+    const isOwner = !!organizer && organizer.id === event.organizerId;
+    if (!isAdmin && !isOwner && !(allowStaff && await isStaffFor(req.userId!, event.id))) {
       res.status(403).json({ message: "Access denied" }); return null;
     }
     return event;
@@ -28,7 +36,7 @@ export function registerAnalyticsRoutes(app: Express) {
   // ── GET /api/analytics/:eventId/checkin — buyer list with check-in state ──
   app.get("/api/analytics/:eventId/checkin", requireAuth, async (req: any, res) => {
     try {
-      const event = await authorizeEvent(req, res);
+      const event = await authorizeEvent(req, res, true);
       if (!event) return res;
       const orders = (await storage.getOrdersByEventId(event.id)).filter((o) => o.status === "confirmed");
       return res.json({
@@ -89,7 +97,7 @@ export function registerAnalyticsRoutes(app: Express) {
   // ── PATCH special guest check-in ──
   app.patch("/api/analytics/:eventId/vip-checkin/:vipId", requireAuth, async (req: any, res) => {
     try {
-      const event = await authorizeEvent(req, res);
+      const event = await authorizeEvent(req, res, true);
       if (!event) return res;
       const vips = await readVips(event.id);
       const vip = vips.find((v) => v.id === req.params.vipId);
@@ -105,7 +113,7 @@ export function registerAnalyticsRoutes(app: Express) {
   // ── PATCH /api/analytics/:eventId/checkin/:orderId ────────────────────────
   app.patch("/api/analytics/:eventId/checkin/:orderId", requireAuth, async (req: any, res) => {
     try {
-      const event = await authorizeEvent(req, res);
+      const event = await authorizeEvent(req, res, true);
       if (!event) return res;
       const orders = await storage.getOrdersByEventId(event.id);
       if (!orders.some((o) => o.id === req.params.orderId)) {
@@ -126,7 +134,7 @@ export function registerAnalyticsRoutes(app: Express) {
   // ── PATCH /api/analytics/:eventId/upgrade/:orderId — make a paid ticket a special guest ──
   app.patch("/api/analytics/:eventId/upgrade/:orderId", requireAuth, async (req: any, res) => {
     try {
-      const event = await authorizeEvent(req, res);
+      const event = await authorizeEvent(req, res, true);
       if (!event) return res;
       const orders = await storage.getOrdersByEventId(event.id);
       const order = orders.find((o) => o.id === req.params.orderId);

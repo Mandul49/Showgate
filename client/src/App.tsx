@@ -20,6 +20,8 @@ import EventPage from "@/pages/event-page";
 import PurchaseSuccess from "@/pages/purchase-success";
 import Analytics from "@/pages/analytics";
 import CheckIn from "@/pages/checkin";
+import Staff from "@/pages/staff";
+import { getUser } from "@/lib/auth";
 import Subscription from "@/pages/subscription";
 import AdminPanel from "@/pages/admin-panel";
 import AdminOrganizers from "@/pages/admin-organizers";
@@ -46,7 +48,15 @@ function ScrollToTop() {
   return null;
 }
 
+// Check-in managers only get /staff and the check-in page.
+const STAFF_BLOCKED = /^\/(dashboard|onboarding|subscription|pricing|profile|admin(\/.*)?|analytics\/[^/]+)$/;
+
 function Router() {
+  const [location, navigate] = useLocation();
+  const isStaffUser = getUser()?.role === "checkin_manager";
+  useEffect(() => {
+    if (isStaffUser && STAFF_BLOCKED.test(location)) navigate("/staff");
+  }, [location, isStaffUser]);
   return (
     <>
       <ScrollToTop />
@@ -67,6 +77,7 @@ function Router() {
         <Route path="/dashboard" component={Dashboard} />
         <Route path="/pricing" component={Pricing} />
         <Route path="/upgrade-success" component={UpgradeSuccess} />
+        <Route path="/staff" component={Staff} />
         <Route path="/analytics/:eventId/checkin" component={CheckIn} />
         <Route path="/analytics/:eventId" component={Analytics} />
         <Route path="/subscription" component={Subscription} />
