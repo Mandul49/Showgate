@@ -49,6 +49,7 @@ interface EventData {
   coverImageUrl: string | null;
   coverImagePositionY: number | null;
   slug: string | null;
+  ticketNote?: string | null;
   instagramUrl: string | null;
   facebookUrl: string | null;
   twitterUrl: string | null;
@@ -748,6 +749,7 @@ const editEventSchema = z.object({
   startTime: z.string().optional().nullable(),
   description: z.string().optional(),
   coverImageUrl: z.string().optional().nullable(),
+  ticketNote: z.string().max(2000).optional().nullable(),
   instagramUrl: z.string().optional().nullable(),
   facebookUrl: z.string().optional().nullable(),
   twitterUrl: z.string().optional().nullable(),
@@ -776,6 +778,7 @@ function EditEventPanel({
       startTime: event.startTime ?? "",
       description: event.description ?? "",
       coverImageUrl: event.coverImageUrl ?? null,
+      ticketNote: event.ticketNote ?? "",
       instagramUrl: event.instagramUrl ?? "",
       facebookUrl: event.facebookUrl ?? "",
       twitterUrl: event.twitterUrl ?? "",
@@ -895,6 +898,16 @@ function EditEventPanel({
           </label>
           <textarea {...form.register("description")} rows={3}
             placeholder="Tell attendees what this event is about..."
+            className="w-full bg-zinc-800 border border-zinc-600 text-white rounded-lg px-3 py-2 text-sm outline-none focus:border-amber-400 transition-colors placeholder:text-zinc-600 resize-none" />
+        </div>
+
+        {/* Ticket page note */}
+        <div>
+          <label className="text-zinc-500 text-xs uppercase tracking-widest block mb-1.5">
+            Note under tickets <span className="normal-case text-zinc-600">(optional)</span>
+          </label>
+          <textarea {...form.register("ticketNote")} rows={3} maxLength={2000}
+            placeholder="e.g. Use code GROUP4 when you buy 4 or more tickets to get 10% off"
             className="w-full bg-zinc-800 border border-zinc-600 text-white rounded-lg px-3 py-2 text-sm outline-none focus:border-amber-400 transition-colors placeholder:text-zinc-600 resize-none" />
         </div>
 

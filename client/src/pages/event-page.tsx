@@ -75,6 +75,7 @@ interface PublicEvent {
       buttonStyle?: "solid" | "outline";
     } | null;
   };
+  ticketNote?: string | null;
   instagramUrl: string | null;
   facebookUrl: string | null;
   twitterUrl: string | null;
@@ -1386,6 +1387,13 @@ export default function EventPage() {
             {event.ticketTypes.map((tt) => (
               <TicketCard key={tt.id} ticket={tt} event={event} onSuccess={handleSuccess} isPast={isPast} />
             ))}
+          </div>
+        )}
+
+        {event.ticketNote && event.ticketNote.trim() && (
+          <div className="mt-8 max-w-md mx-auto rounded-xl px-4 py-3 text-sm whitespace-pre-line text-center"
+            style={{ border: `1px solid ${primary}40`, backgroundColor: `${primary}10`, color: textColor + "cc" }}>
+            {event.ticketNote}
           </div>
         )}
 

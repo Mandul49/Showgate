@@ -743,6 +743,7 @@ export class DbStorage implements IStorage {
       coverImageUrl: row.coverImageUrl ?? null,
       coverImagePositionY: row.coverImagePositionY ?? 50,
       slug: (row as any).slug ?? null,
+      ticketNote: (row as any).ticketNote ?? null,
       instagramUrl: row.instagramUrl ?? null,
       facebookUrl: row.facebookUrl ?? null,
       twitterUrl: row.twitterUrl ?? null,

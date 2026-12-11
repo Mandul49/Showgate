@@ -352,6 +352,7 @@ export function registerEventsRoutes(app: Express) {
         facebookUrl: event.facebookUrl ?? null,
         twitterUrl: event.twitterUrl ?? null,
         tiktokUrl: event.tiktokUrl ?? null,
+        ticketNote: event.ticketNote ?? null,
         ticketTypes: ticketTypes.map((tt) => {
           const groupSize = tt.groupSize ?? 1;
           const remainingSeats = Math.max(0, tt.quantityAvailable - tt.quantitySold);
