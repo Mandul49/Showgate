@@ -33,7 +33,7 @@ export async function resolveTicketType(eventId: string, ticketTypeId: unknown, 
 }
 
 // ── Shared helper: validate discount code and compute discounted total ────
-export async function resolveDiscount(eventId: string, discountCode: string | undefined, ticketTypeId: string, baseTotal: number) {
+export async function resolveDiscount(eventId: string, discountCode: string | undefined, ticketTypeId: string, baseTotal: number, quantity: number = 1) {
   if (!discountCode) return { discountAmount: 0, discountCodeId: null };
   const dc = await storage.getDiscountCodeByCode(eventId, discountCode.trim().toUpperCase());
   if (!dc) return { discountAmount: 0, discountCodeId: null };
@@ -42,6 +42,7 @@ export async function resolveDiscount(eventId: string, discountCode: string | un
   if (dc.appliesTo === "specific" && dc.appliesToTicketTypeId && dc.appliesToTicketTypeId !== ticketTypeId) {
     return { discountAmount: 0, discountCodeId: null };
   }
+  if (dc.minQuantity && quantity < dc.minQuantity) return { discountAmount: 0, discountCodeId: null };
   let discountAmount = 0;
   if (dc.type === "percent") {
     discountAmount = Math.round(baseTotal * dc.value / 100);
@@ -87,7 +88,7 @@ export async function fulfillPaystackOrder(
   if ("error" in resolved) return { status: 400, body: { message: resolved.error } };
   const { ticketType, qty, totalAmount, seatDeduction } = resolved;
 
-  const discount = await resolveDiscount(event.id, discountCode, ticketType.id, totalAmount);
+  const discount = await resolveDiscount(event.id, discountCode, ticketType.id, totalAmount, qty);
   const chargedAmount = Math.max(0, totalAmount - discount.discountAmount);
 
   const secretKey = getPaystackSecretKey();

@@ -37,7 +37,7 @@ export function registerDiscountRoutes(app: Express) {
         return res.status(400).json({ message: parsed.error.errors[0].message });
       }
 
-      const { code, type, value, appliesTo, appliesToTicketTypeId, usageLimit, expiresAt } = parsed.data;
+      const { code, type, value, appliesTo, appliesToTicketTypeId, usageLimit, minQuantity, expiresAt } = parsed.data;
 
       // Validate percent range
       if (type === "percent" && (value < 1 || value > 100)) {
@@ -58,6 +58,7 @@ export function registerDiscountRoutes(app: Express) {
         appliesTo,
         appliesToTicketTypeId: appliesToTicketTypeId ?? null,
         usageLimit: usageLimit ?? null,
+        minQuantity: minQuantity ?? null,
         expiresAt: expiresAt ? new Date(expiresAt) : null,
       });
 
@@ -91,7 +92,7 @@ export function registerDiscountRoutes(app: Express) {
   // ── POST /api/discount/validate (public) ──────────────────────────────────
   app.post("/api/discount/validate", async (req, res) => {
     try {
-      const { code, eventId, ticketTypeId, baseTotal } = req.body;
+      const { code, eventId, ticketTypeId, baseTotal, quantity } = req.body;
       if (!code || !eventId) {
         return res.status(400).json({ message: "code and eventId are required" });
       }
@@ -111,6 +112,10 @@ export function registerDiscountRoutes(app: Express) {
 
       if (dc.appliesTo === "specific" && dc.appliesToTicketTypeId && ticketTypeId && dc.appliesToTicketTypeId !== ticketTypeId) {
         return res.status(400).json({ message: "This discount code does not apply to the selected ticket type" });
+      }
+
+      if (dc.minQuantity && (typeof quantity !== "number" || quantity < dc.minQuantity)) {
+        return res.status(400).json({ message: `This discount code requires at least ${dc.minQuantity} tickets` });
       }
 
       const total = typeof baseTotal === "number" ? baseTotal : 0;

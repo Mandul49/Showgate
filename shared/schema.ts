@@ -441,6 +441,7 @@ export const discountCodes = pgTable("discount_codes", {
   appliesTo: text("applies_to").notNull().default("all"), // "all" | "specific"
   appliesToTicketTypeId: varchar("applies_to_ticket_type_id", { length: 36 }),
   usageLimit: integer("usage_limit"),
+  minQuantity: integer("min_quantity"),
   timesUsed: integer("times_used").notNull().default(0),
   expiresAt: timestamp("expires_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -455,6 +456,7 @@ export type DiscountCode = {
   appliesTo: "all" | "specific";
   appliesToTicketTypeId: string | null;
   usageLimit: number | null;
+  minQuantity: number | null;
   timesUsed: number;
   expiresAt: Date | null;
   createdAt: Date;
@@ -468,6 +470,7 @@ export interface CreateDiscountCodeData {
   appliesTo: "all" | "specific";
   appliesToTicketTypeId?: string | null;
   usageLimit?: number | null;
+  minQuantity?: number | null;
   expiresAt?: Date | null;
 }
 
@@ -478,6 +481,7 @@ export const createDiscountCodeSchema = z.object({
   appliesTo: z.enum(["all", "specific"]).default("all"),
   appliesToTicketTypeId: z.string().optional().nullable(),
   usageLimit: z.number().int().min(1).optional().nullable(),
+  minQuantity: z.number().int().min(1).optional().nullable(),
   expiresAt: z.string().optional().nullable(),
 });
 

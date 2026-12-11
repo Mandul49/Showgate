@@ -374,6 +374,7 @@ function PurchaseForm({
         eventId: event.id,
         ticketTypeId: ticket.id,
         baseTotal,
+        quantity,
       });
       const data = await res.json();
       if (!res.ok) {

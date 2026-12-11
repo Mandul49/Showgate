@@ -954,6 +954,7 @@ export class DbStorage implements IStorage {
       appliesTo: data.appliesTo,
       appliesToTicketTypeId: data.appliesToTicketTypeId ?? null,
       usageLimit: data.usageLimit ?? null,
+      minQuantity: data.minQuantity ?? null,
       timesUsed: 0,
       expiresAt: data.expiresAt ?? null,
     }).returning();
@@ -1884,6 +1885,7 @@ export class DbStorage implements IStorage {
       appliesTo: row.appliesTo as "all" | "specific",
       appliesToTicketTypeId: row.appliesToTicketTypeId ?? null,
       usageLimit: row.usageLimit ?? null,
+      minQuantity: row.minQuantity ?? null,
       timesUsed: row.timesUsed,
       expiresAt: row.expiresAt ?? null,
       createdAt: row.createdAt,
