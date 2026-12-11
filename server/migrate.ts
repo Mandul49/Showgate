@@ -11,6 +11,7 @@ export async function runMigrations(): Promise<void> {
     await db.execute(sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS age_range text`);
     await db.execute(sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS heard_from text`);
     await db.execute(sql`ALTER TABLE events ADD COLUMN IF NOT EXISTS slug text`);
+    await db.execute(sql`ALTER TABLE events ADD COLUMN IF NOT EXISTS ticket_note text`);
     await db.execute(sql`CREATE UNIQUE INDEX IF NOT EXISTS events_slug_unique ON events (slug) WHERE slug IS NOT NULL`);
     await db.execute(sql`ALTER TABLE events ADD COLUMN IF NOT EXISTS instagram_url text`);
     await db.execute(sql`ALTER TABLE events ADD COLUMN IF NOT EXISTS facebook_url text`);

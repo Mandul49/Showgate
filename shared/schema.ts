@@ -251,6 +251,7 @@ export const events = pgTable("events", {
   coverImageUrl: text("cover_image_url"),
   coverImagePositionY: integer("cover_image_position_y").default(50),
   slug: text("slug"),
+  ticketNote: text("ticket_note"),
   instagramUrl: text("instagram_url"),
   facebookUrl: text("facebook_url"),
   twitterUrl: text("twitter_url"),
@@ -304,6 +305,7 @@ export type Event = {
   coverImageUrl: string | null;
   coverImagePositionY: number | null;
   slug: string | null;
+  ticketNote: string | null;
   instagramUrl: string | null;
   facebookUrl: string | null;
   twitterUrl: string | null;
@@ -328,6 +330,7 @@ export interface CreateEventData {
   coverImageUrl?: string | null;
   coverImagePositionY?: number | null;
   slug?: string | null;
+  ticketNote?: string | null;
   instagramUrl?: string | null;
   facebookUrl?: string | null;
   twitterUrl?: string | null;
@@ -350,6 +353,7 @@ export interface UpdateEventData {
   coverImageUrl?: string | null;
   coverImagePositionY?: number | null;
   slug?: string | null;
+  ticketNote?: string | null;
   instagramUrl?: string | null;
   facebookUrl?: string | null;
   twitterUrl?: string | null;
@@ -369,6 +373,7 @@ export const createEventSchema = z.object({
   description: z.string().optional().nullable(),
   coverImageUrl: z.string().optional().nullable(),
   coverImagePositionY: z.number().min(0).max(100).optional().nullable(),
+  ticketNote: z.string().max(2000).optional().nullable(),
   instagramUrl: z.string().optional().nullable(),
   facebookUrl: z.string().optional().nullable(),
   twitterUrl: z.string().optional().nullable(),
