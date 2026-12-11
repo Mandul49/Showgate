@@ -298,6 +298,7 @@ export interface IStorage {
   getTicketTypeById(id: string): Promise<TicketType | undefined>;
   updateTicketType(id: string, updates: UpdateTicketTypeData): Promise<TicketType>;
   incrementTicketTypeSold(id: string, quantity: number): Promise<TicketType>;
+  deleteTicketTypeIfUnpurchased(id: string): Promise<boolean>;
   // Ticket Purchases
   createTicketPurchase(data: CreateTicketPurchaseData): Promise<TicketPurchase>;
   getTicketPurchaseByReference(reference: string): Promise<TicketPurchase | undefined>;
@@ -784,6 +785,16 @@ export class DbStorage implements IStorage {
       .returning();
     if (!row) throw new Error("Ticket type not found");
     return this._mapTicketType(row);
+  }
+
+  async deleteTicketTypeIfUnpurchased(id: string): Promise<boolean> {
+    const [tt] = await db.select().from(ticketTypes).where(eq(ticketTypes.id, id));
+    if (!tt || tt.quantitySold > 0) return false;
+    const [{ n }] = await db.select({ n: sql<number>`cast(count(*) as int)` })
+      .from(ticketPurchases).where(eq(ticketPurchases.ticketTypeId, id));
+    if (n > 0) return false;
+    await db.delete(ticketTypes).where(eq(ticketTypes.id, id));
+    return true;
   }
 
   async incrementTicketTypeSold(id: string, quantity: number): Promise<TicketType> {
