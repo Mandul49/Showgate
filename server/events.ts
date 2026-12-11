@@ -557,4 +557,29 @@ export function registerEventsRoutes(app: Express) {
       return res.status(500).json({ message: err.message });
     }
   });
+
+  // ── DELETE /api/events/:id/ticket-types/:typeId ───────────────────────────
+  app.delete("/api/events/:id/ticket-types/:typeId", requireAuth, async (req: AuthRequest, res) => {
+    try {
+      const organizer = await storage.getOrganizerByUserId(req.userId!);
+      if (!organizer) return res.status(403).json({ message: "Complete onboarding first" });
+
+      const event = await storage.getEventById(req.params.id);
+      if (!event) return res.status(404).json({ message: "Event not found" });
+      if (event.organizerId !== organizer.id) return res.status(403).json({ message: "Not authorized" });
+
+      const ticketType = await storage.getTicketTypeById(req.params.typeId);
+      if (!ticketType || ticketType.eventId !== event.id) {
+        return res.status(404).json({ message: "Ticket type not found" });
+      }
+
+      const deleted = await storage.deleteTicketTypeIfUnpurchased(ticketType.id);
+      if (!deleted) {
+        return res.status(409).json({ message: "This ticket type has been purchased and cannot be deleted." });
+      }
+      return res.json({ success: true });
+    } catch (err: any) {
+      return res.status(500).json({ message: err.message });
+    }
+  });
 }

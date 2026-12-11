@@ -1695,6 +1695,24 @@ function EventCard({
                           className="p-1 rounded text-zinc-600 hover:text-amber-400 hover:bg-amber-400/10 transition-colors">
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
+                        {tt.quantitySold === 0 && (
+                          <button
+                            onClick={async () => {
+                              if (!window.confirm(`Delete ticket type "${tt.name}"?`)) return;
+                              try {
+                                const res = await apiRequest("DELETE", `/api/events/${event.id}/ticket-types/${tt.id}`);
+                                if (!res.ok) throw new Error((await res.json()).message || "Failed to delete");
+                                qc.invalidateQueries({ queryKey: ["/api/events"] });
+                                toast({ title: "Ticket type deleted" });
+                              } catch (err: any) {
+                                toast({ title: "Could not delete", description: err.message, variant: "destructive" });
+                              }
+                            }}
+                            title="Delete ticket type"
+                            className="p-1 rounded text-zinc-600 hover:text-red-400 hover:bg-red-400/10 transition-colors">
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                       </div>
                     </div>
                   )}
