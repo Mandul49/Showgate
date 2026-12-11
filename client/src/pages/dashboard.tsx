@@ -1157,6 +1157,7 @@ interface DiscountCodeData {
   appliesTo: "all" | "specific";
   appliesToTicketTypeId: string | null;
   usageLimit: number | null;
+  minQuantity?: number | null;
   timesUsed: number;
   expiresAt: string | null;
 }
@@ -1168,6 +1169,7 @@ const newDiscountSchema = z.object({
   appliesTo: z.enum(["all", "specific"]).default("all"),
   appliesToTicketTypeId: z.string().nullable().optional(),
   usageLimit: z.coerce.number().nullable().optional(),
+  minQuantity: z.coerce.number().nullable().optional(),
   expiresAt: z.string().nullable().optional(),
 });
 type NewDiscountForm = z.infer<typeof newDiscountSchema>;
@@ -1193,7 +1195,7 @@ function DiscountCodesPanel({ event }: { event: EventData }) {
 
   const form = useForm<NewDiscountForm>({
     resolver: zodResolver(newDiscountSchema),
-    defaultValues: { code: "", type: "percent", value: 10, appliesTo: "all", usageLimit: null, expiresAt: null },
+    defaultValues: { code: "", type: "percent", value: 10, appliesTo: "all", usageLimit: null, minQuantity: null, expiresAt: null },
   });
   const watchType = form.watch("type");
   const watchAppliesTo = form.watch("appliesTo");
@@ -1204,6 +1206,7 @@ function DiscountCodesPanel({ event }: { event: EventData }) {
         ...values,
         code: values.code.toUpperCase(),
         usageLimit: values.usageLimit || null,
+        minQuantity: values.minQuantity || null,
         expiresAt: values.expiresAt || null,
         appliesToTicketTypeId: values.appliesTo === "specific" ? (values.appliesToTicketTypeId || null) : null,
       });
@@ -1214,7 +1217,7 @@ function DiscountCodesPanel({ event }: { event: EventData }) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["/api/events", event.id, "discount-codes"] });
       toast({ title: "Discount code created!" });
-      form.reset({ code: "", type: "percent", value: 10, appliesTo: "all", usageLimit: null, expiresAt: null });
+      form.reset({ code: "", type: "percent", value: 10, appliesTo: "all", usageLimit: null, minQuantity: null, expiresAt: null });
       setAdding(false);
     },
     onError: (err: any) => toast({ title: "Failed", description: err.message, variant: "destructive" }),
@@ -1266,6 +1269,9 @@ function DiscountCodesPanel({ event }: { event: EventData }) {
                     {dc.usageLimit && (
                       <span className="text-zinc-600 text-xs">{dc.timesUsed}/{dc.usageLimit} used</span>
                     )}
+                    {dc.minQuantity ? (
+                      <span className="text-zinc-600 text-xs">min {dc.minQuantity} tickets</span>
+                    ) : null}
                     {!dc.usageLimit && dc.timesUsed > 0 && (
                       <span className="text-zinc-600 text-xs">{dc.timesUsed} used</span>
                     )}
@@ -1308,7 +1314,7 @@ function DiscountCodesPanel({ event }: { event: EventData }) {
                     </select>
                   </div>
                 </div>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <div>
                     <label className="text-zinc-500 text-xs block mb-1">
                       Value {watchType === "percent" ? "(%)" : "(₦)"}
@@ -1320,6 +1326,11 @@ function DiscountCodesPanel({ event }: { event: EventData }) {
                   <div>
                     <label className="text-zinc-500 text-xs block mb-1">Usage limit <span className="text-zinc-600">(opt)</span></label>
                     <input {...form.register("usageLimit")} type="number" min={1} placeholder="∞"
+                      className="w-full bg-zinc-800 border border-zinc-600 text-white rounded-lg px-3 h-8 text-sm outline-none focus:border-amber-400 transition-colors placeholder:text-zinc-600" />
+                  </div>
+                  <div>
+                    <label className="text-zinc-500 text-xs block mb-1">Min tickets <span className="text-zinc-600">(opt)</span></label>
+                    <input {...form.register("minQuantity")} type="number" min={1} placeholder="1"
                       className="w-full bg-zinc-800 border border-zinc-600 text-white rounded-lg px-3 h-8 text-sm outline-none focus:border-amber-400 transition-colors placeholder:text-zinc-600" />
                   </div>
                   <div>
